@@ -198,6 +198,7 @@ This ensures predictable, deterministic development.
 - Browser storage for conversation identifier (017-add-chat-widget)
 - TypeScript 5.3 (Next.js App Router) + React 18.3, Next.js (canary), Vitest, Testing Library; add Tailwind CSS for styling utilities (018-chat-widget-polish)
 - Browser localStorage (conversation id); backend remains source of truth (018-chat-widget-polish)
+- Shell commands (no runtime code changes; Python 3.12+ baseline remains unchanged) + Minikube, kubectl, Docker (installed locally) (020-minikube-bootstrap)
 
 ## Recent Changes
 - 001-interactive-todo-cli: Added Python 3.12+ (required) + UV-managed Python packages: typer (entry wrapper), questionary (interactive menus), rich (tables/messages), pytest (tests)
