@@ -1,0 +1,162 @@
+# Phase IV – Application Configuration & Secrets (Steps 5–6)
+
+## Purpose
+Create and manage all runtime configuration required by the application in Kubernetes, with a **clear separation between sensitive and non-sensitive values**.
+
+This spec ensures:
+- Secrets are stored securely and never committed to source control.
+- Non-sensitive configuration is externalized via ConfigMaps.
+- Configuration is consistent, auditable, and reproducible.
+
+---
+
+## Scope
+This spec covers:
+- Creation of Kubernetes Secrets (sensitive values)
+- Creation of Kubernetes ConfigMaps (non-sensitive values)
+
+This spec does **not** cover:
+- Injecting configuration into Deployments
+- Application startup or validation
+- Any cloud-specific secret management
+
+---
+
+## Step 5–6: Create Application Configuration
+
+### Goal
+Provide all required environment variables to application components using Kubernetes-native configuration primitives.
+
+---
+
+## Configuration Overview
+
+### Kubernetes Secret
+One secret is created to store **all sensitive values**.
+
+- **Name:** `todo-secrets`
+- **Namespace:** `todo`
+
+#### Secret Keys
+- `OPENAI_API_KEY`
+- `DATABASE_URL` (Neon database)
+- `BETTER_AUTH_SECRET` (JWT signing secret)
+
+---
+
+### Kubernetes ConfigMap
+One ConfigMap is created to store **all non-sensitive runtime configuration**.
+
+- **Name:** `todo-config`
+- **Namespace:** `todo`
+
+#### ConfigMap Keys
+- `CHAT_MODEL_PROVIDER=openai`
+- `CHAT_MODEL_NAME=gpt-4o-mini`
+- `CHAT_HISTORY_LIMIT=50`
+- `NEXT_PUBLIC_BACKEND_URL=/api`
+
+---
+
+## Preconditions
+- Minikube cluster is running.
+- Namespace `todo` exists.
+- Operator has valid values for all required secrets.
+- No sensitive values are stored in version control.
+
+---
+
+## Actions
+
+### Create Kubernetes Secret
+
+1. Create the secret using the CLI (values provided locally):
+
+       kubectl create secret generic todo-secrets \
+         --from-literal=OPENAI_API_KEY=<value> \
+         --from-literal=DATABASE_URL=<value> \
+         --from-literal=BETTER_AUTH_SECRET=<value> \
+         -n todo
+
+---
+
+### Create Kubernetes ConfigMap
+
+2. Create the ConfigMap using the CLI:
+
+       kubectl create configmap todo-config \
+         --from-literal=CHAT_MODEL_PROVIDER=openai \
+         --from-literal=CHAT_MODEL_NAME=gpt-4o-mini \
+         --from-literal=CHAT_HISTORY_LIMIT=50 \
+         --from-literal=NEXT_PUBLIC_BACKEND_URL=/api \
+         -n todo
+
+---
+
+## Expected Outcome
+- Secret `todo-secrets` exists in namespace `todo`.
+- ConfigMap `todo-config` exists in namespace `todo`.
+- Sensitive and non-sensitive configuration is fully externalized from application code.
+
+---
+
+## Verification
+
+1. Verify Secret exists:
+
+       kubectl get secret todo-secrets -n todo
+
+2. Inspect Secret metadata (without exposing values):
+
+       kubectl describe secret todo-secrets -n todo
+
+3. Verify ConfigMap exists:
+
+       kubectl get configmap todo-config -n todo
+
+4. Inspect ConfigMap contents:
+
+       kubectl describe configmap todo-config -n todo
+
+---
+
+## Acceptance Criteria
+- Secret and ConfigMap exist in the correct namespace.
+- All required keys are present.
+- No sensitive data appears in ConfigMaps.
+- No secret values are committed to source control.
+- Configuration names exactly match what will be referenced in Deployments.
+
+---
+
+## Failure Conditions & Troubleshooting
+
+- **Secret creation fails**
+  - Verify namespace exists.
+  - Ensure values are properly escaped in the shell.
+  - Ensure correct key names are used.
+
+- **ConfigMap creation fails**
+  - Verify CLI syntax.
+  - Confirm namespace exists.
+
+- **Application fails to read configuration later**
+  - Confirm secret and configmap names match Deployment references.
+  - Restart Deployments after changes.
+
+---
+
+## Definition of Done
+
+All of the following are true:
+- `todo-secrets` exists with all sensitive keys.
+- `todo-config` exists with all non-sensitive keys.
+- Configuration is separated cleanly between Secret and ConfigMap.
+- This spec can be re-applied safely in local development.
+
+---
+
+## Notes
+- Secrets should be rotated by deleting and recreating the Secret.
+- ConfigMap changes require restarting affected pods.
+- This approach mirrors production Kubernetes practices while remaining simple for local development.

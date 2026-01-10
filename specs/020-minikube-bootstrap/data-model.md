@@ -1,3 +1,7 @@
-# Data Model
+# Data Model: Minikube Bootstrap
 
-This bootstrap step introduces no persistent data entities.
+This feature introduces no new persisted data entities.
+
+## Entities
+
+None.

@@ -2,42 +2,51 @@
 
 ## Prerequisites
 
-- `minikube` installed and available in PATH
-- `kubectl` installed and available in PATH
-- Docker installed and running
+- Minikube installed
+- kubectl installed
+- Docker running
 
-## Step 1: Start Minikube and enable ingress
+## Steps
 
-```bash
-minikube start
-minikube addons enable ingress
-```
+1) Start the cluster:
 
-Verify:
+   minikube start
 
-```bash
-minikube status
-kubectl get namespace ingress-nginx
-kubectl get pods -n ingress-nginx
-```
+2) Enable ingress:
 
-## Step 2: Create application namespace
+   minikube addons enable ingress
 
-```bash
-kubectl create namespace todo
-kubectl get namespace todo
-```
+   Note: Safe to rerun if the ingress addon is already enabled.
 
-## Step 3: Point Docker to Minikube
+3) Create the application namespace (replace NAME if required):
 
-```bash
-eval $(minikube docker-env)
-echo $DOCKER_HOST
-docker info
-```
+   kubectl create namespace app || true
 
-## Success Checks
+   Note: Safe to rerun if the namespace already exists.
 
-- At least one ingress controller pod is `Running`
-- `todo` namespace exists
-- Docker commands succeed with Minikube context
+4) Configure Docker to build inside Minikube:
+
+   eval "$(minikube docker-env)"
+
+   Note: Ensure Docker is running before switching the environment.
+
+## Verification
+
+- Check cluster:
+
+  kubectl get nodes
+
+- Check ingress pods:
+
+  kubectl get pods -n ingress-nginx
+
+- Check namespace:
+
+  kubectl get namespace app
+
+## Success Criteria Mapping
+
+- SC-001: `kubectl get nodes` and `kubectl get pods -n ingress-nginx` report ready resources.
+- SC-002: `kubectl get namespace app` returns the namespace.
+- SC-003: `eval "$(minikube docker-env)"` followed by `docker ps` succeeds.
+- SC-004: Re-running steps 2–4 completes without errors.

@@ -1,68 +1,123 @@
----
-
-description: "Tasks for Minikube bootstrap"
----
-
 # Tasks: Minikube Bootstrap
 
-**Input**: Design documents from `/specs/020-minikube-bootstrap/`
-**Prerequisites**: plan.md, spec.md, research.md, quickstart.md
+**Input**: Design documents from `specs/020-minikube-bootstrap/`
+**Prerequisites**: plan.md (required), spec.md (required), research.md, data-model.md, contracts/, quickstart.md
 
-**Tests**: Tests are not required for this documentation-only bootstrap; validation is manual via command checks.
+**Tests**: No automated tests required (documentation-only feature); manual verification steps captured in `specs/020-minikube-bootstrap/quickstart.md`.
 
-## Phase 1: Setup (Documentation scaffolding)
+**Organization**: Tasks are grouped by user story to enable independent completion and validation.
 
-**Purpose**: Ensure required docs and scripts are present and referenced.
+## Format: `[ID] [P?] [Story] Description`
 
-- [x] T001 Verify bootstrap prerequisites and commands are documented in `specs/020-minikube-bootstrap/quickstart.md`
-- [x] T002 [P] Record bootstrap decisions in `specs/020-minikube-bootstrap/research.md`
+- **[P]**: Can run in parallel (different files, no dependencies)
+- **[Story]**: Which user story this task belongs to (e.g., US1, US2, US3)
+- Include exact file paths in descriptions
 
----
+## Phase 1: Setup (Shared Infrastructure)
 
-## Phase 2: User Story 1 - Local cluster bootstrap (Priority: P1) 🎯 MVP
+**Purpose**: Documentation scaffolding for the feature
 
-**Goal**: Start Minikube and enable ingress with verification steps.
-
-**Independent Test**: Run the commands and confirm ingress pods are running.
-
-- [x] T003 [US1] Add step-by-step Minikube start + ingress enable instructions in `specs/020-minikube-bootstrap/quickstart.md`
-- [x] T004 [US1] Document verification commands and expected states in `specs/020-minikube-bootstrap/quickstart.md`
-
----
-
-## Phase 3: User Story 2 - Application namespace ready (Priority: P2)
-
-**Goal**: Create and validate the `todo` namespace.
-
-**Independent Test**: Namespace appears in cluster and is safe to recreate.
-
-- [x] T005 [US2] Document namespace creation and verification in `specs/020-minikube-bootstrap/quickstart.md`
+- [X] T001 Create initial quickstart shell for bootstrap steps in `specs/020-minikube-bootstrap/quickstart.md`
+- [X] T002 Capture research decisions in `specs/020-minikube-bootstrap/research.md`
+- [X] T003 Record “no entities” in `specs/020-minikube-bootstrap/data-model.md`
+- [X] T004 Note no API contracts in `specs/020-minikube-bootstrap/contracts/README.md`
 
 ---
 
-## Phase 4: User Story 3 - Local image build targeting (Priority: P3)
+## Phase 2: Foundational (Blocking Prerequisites)
 
-**Goal**: Configure Docker CLI to target Minikube runtime.
+**Purpose**: Baseline prerequisites and verification steps
 
-**Independent Test**: Docker reports Minikube Docker daemon and responds to `docker info`.
+- [X] T005 Document prerequisites (minikube/kubectl/docker) in `specs/020-minikube-bootstrap/quickstart.md`
+- [X] T006 Document verification commands (nodes/ingress/namespace) in `specs/020-minikube-bootstrap/quickstart.md`
 
-- [x] T006 [US3] Document Docker environment configuration and validation in `specs/020-minikube-bootstrap/quickstart.md`
+**Checkpoint**: Quickstart has prerequisites + verification steps
 
 ---
 
-## Final Phase: Verification & Handoff
+## Phase 3: User Story 1 - Local cluster bootstrap (Priority: P1) 🎯 MVP
 
-- [x] T007 Run manual verification steps listed in `specs/020-minikube-bootstrap/quickstart.md`
-- [x] T008 Summarize completion notes in `specs/020-minikube-bootstrap/plan.md`
+**Goal**: Start Minikube and enable ingress with rerunnable commands.
+
+**Independent Test**: Follow quickstart and confirm cluster + ingress pods are ready.
+
+- [X] T007 [US1] Add `minikube start` step in `specs/020-minikube-bootstrap/quickstart.md`
+- [X] T008 [US1] Add `minikube addons enable ingress` step in `specs/020-minikube-bootstrap/quickstart.md`
+- [X] T009 [US1] Add rerun-safe guidance for ingress enablement in `specs/020-minikube-bootstrap/quickstart.md`
+
+**Checkpoint**: US1 steps and validation documented
+
+---
+
+## Phase 4: User Story 2 - Application namespace ready (Priority: P2)
+
+**Goal**: Provide a dedicated namespace with rerunnable creation.
+
+**Independent Test**: `kubectl get namespace app` shows namespace exists after steps.
+
+- [X] T010 [US2] Add namespace creation step (`kubectl create namespace app || true`) in `specs/020-minikube-bootstrap/quickstart.md`
+- [X] T011 [US2] Add rerun-safe guidance for namespace creation in `specs/020-minikube-bootstrap/quickstart.md`
+
+**Checkpoint**: US2 steps documented and safe to rerun
+
+---
+
+## Phase 5: User Story 3 - Local image build targeting (Priority: P3)
+
+**Goal**: Configure Docker to build inside Minikube runtime.
+
+**Independent Test**: `docker ps` works after `eval "$(minikube docker-env)"`.
+
+- [X] T012 [US3] Add Docker env switch step in `specs/020-minikube-bootstrap/quickstart.md`
+- [X] T013 [US3] Add note about Docker running requirement in `specs/020-minikube-bootstrap/quickstart.md`
+
+**Checkpoint**: US3 steps documented and validated
+
+---
+
+## Phase 6: Polish & Cross-Cutting Concerns
+
+**Purpose**: Final consistency pass and readiness notes
+
+- [X] T014 Normalize wording and ordering across `specs/020-minikube-bootstrap/quickstart.md`
+- [X] T015 Ensure success criteria mapping is reflected in `specs/020-minikube-bootstrap/quickstart.md`
 
 ---
 
 ## Dependencies & Execution Order
 
-- **P1** must complete before P2/P3 (cluster required).
-- P2 and P3 can run after P1, in any order.
-- Final verification runs last.
+### Phase Dependencies
 
-## Parallel Example: User Story 1
+- **Setup (Phase 1)**: No dependencies
+- **Foundational (Phase 2)**: Depends on Setup completion
+- **User Stories (Phase 3–5)**: Depend on Foundational completion
+- **Polish (Phase 6)**: Depends on all user stories complete
 
-- T003 and T004 can be drafted together if different authors are available.
+### User Story Dependencies
+
+- **US1 (P1)**: Starts after Foundational
+- **US2 (P2)**: Starts after US1 checkpoint
+- **US3 (P3)**: Starts after US2 checkpoint
+
+### Parallel Opportunities
+
+- Documentation tasks can be parallelized only when they touch different files; in this feature, most edits target `specs/020-minikube-bootstrap/quickstart.md` so run sequentially.
+
+---
+
+## Implementation Strategy
+
+### MVP First (User Story 1 Only)
+
+1. Complete Phase 1 (Setup)
+2. Complete Phase 2 (Foundational)
+3. Complete Phase 3 (US1)
+4. Validate US1 using quickstart verification commands
+
+### Incremental Delivery
+
+1. Setup + Foundational
+2. US1 → validate
+3. US2 → validate
+4. US3 → validate
+5. Polish

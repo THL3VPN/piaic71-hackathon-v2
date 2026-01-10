@@ -1,29 +1,15 @@
-# Research: Minikube Bootstrap
+# Research Notes: Minikube Bootstrap
 
-## Decision 1: Use Minikube with NGINX ingress addon
+## Decisions
 
-**Decision**: Start Minikube and enable the built-in NGINX ingress addon.
+### Decision 1: Use Minikube ingress addon
+- Rationale: Built-in addon is the fastest path to a working ingress controller for local dev.
+- Alternatives considered: NGINX ingress manual install via Helm; kubectl apply of upstream manifests.
 
-**Rationale**: This is the simplest local Kubernetes setup that includes ingress routing and is widely supported in developer workflows.
+### Decision 2: Dedicated namespace for app resources
+- Rationale: Keeps later manifests isolated and repeatable; aligns with Phase IV expectations.
+- Alternatives considered: Using default namespace only.
 
-**Alternatives considered**:
-- Kind with ingress controller (more setup steps)
-- Docker Desktop Kubernetes (platform-dependent)
-
-## Decision 2: Use a dedicated `todo` namespace
-
-**Decision**: Create and reuse a `todo` namespace for all Phase IV workloads.
-
-**Rationale**: Namespacing keeps resources isolated and aligns with upcoming deployment steps.
-
-**Alternatives considered**:
-- Use the default namespace (less isolation)
-
-## Decision 3: Build images inside Minikube
-
-**Decision**: Use `eval $(minikube docker-env)` to target Minikube's Docker daemon.
-
-**Rationale**: Avoids the need for a registry during local development and keeps the workflow fast.
-
-**Alternatives considered**:
-- Push images to a registry (slower, adds credentials)
+### Decision 3: Build images inside Minikube runtime
+- Rationale: Avoids local registry setup; allows immediate pod usage of built images.
+- Alternatives considered: Pushing to a local registry or remote registry.

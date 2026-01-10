@@ -1,34 +1,38 @@
 # Implementation Plan: Minikube Bootstrap
 
-**Branch**: `020-minikube-bootstrap` | **Date**: 2026-01-08 | **Spec**: /home/aie/all_data/piaic71-hackathon-v2/specs/020-minikube-bootstrap/spec.md
-**Input**: Feature specification from `/specs/020-minikube-bootstrap/spec.md`
+**Branch**: `020-minikube-bootstrap` | **Date**: 2026-01-03 | **Spec**: `specs/020-minikube-bootstrap/spec.md`
+**Input**: Feature specification from `specs/020-minikube-bootstrap/spec.md`
 
 **Note**: This template is filled in by the `/sp.plan` command. See `.specify/templates/commands/plan.md` for the execution workflow.
 
 ## Summary
 
-Bootstrap a local Kubernetes environment by starting Minikube, enabling NGINX ingress, creating the `todo` namespace, and configuring Docker to build images inside the Minikube runtime. Verification is via kubectl/minikube/docker commands; no application workloads are deployed.
+Provide a repeatable local Minikube bootstrap flow that enables ingress, creates a dedicated namespace, and configures Docker to target the cluster runtime; deliver as documentation and shell commands with rerunnable behavior.
 
 ## Technical Context
 
-**Language/Version**: Shell commands (no runtime code changes; Python 3.12+ baseline remains unchanged)  
-**Primary Dependencies**: Minikube, kubectl, Docker (installed locally)  
+**Language/Version**: Bash/CLI documentation (no runtime code changes)  
+**Primary Dependencies**: Minikube, kubectl, Docker CLI  
 **Storage**: N/A  
-**Testing**: Manual verification commands (minikube status, kubectl, docker info)  
-**Target Platform**: Local developer workstation (Linux/WSL/macOS)  
-**Project Type**: Infrastructure bootstrap (documentation + commands)  
+**Testing**: Manual verification steps only (no pytest scope)  
+**Target Platform**: Developer workstation (Linux/macOS/Windows with Minikube)  
+**Project Type**: Web application repo with backend + frontend services  
 **Performance Goals**: N/A  
-**Constraints**: Steps must be idempotent; no application workloads or schema changes  
-**Scale/Scope**: Single local cluster used for development
+**Constraints**: Steps must be idempotent, safe to rerun, no code changes required  
+**Scale/Scope**: Single developer environment
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-- No runtime code changes; verification is via documented commands rather than pytest.
+- Tests are defined first (pytest), executed to red, then implemented to green; plan documents how TDD will be performed.
+  - Not applicable: no runtime code changes in this feature (documentation/commands only).
 - Python 3.12+ with type hints everywhere; dataclasses are the default for structured data.
+  - Not applicable: no Python runtime code changes.
 - UV is the package/environment manager; note any required system dependencies.
+  - System dependencies: Minikube, kubectl, Docker.
 - Quality bars: all planned changes must maintain ≥80% coverage; add ADR references for any significant design choices.
+  - No coverage impact expected; no ADR required for documentation-only changes.
 
 ## Project Structure
 
@@ -45,25 +49,25 @@ specs/[###-feature]/
 ```
 
 ### Source Code (repository root)
-
 ```text
 src/
 ├── api/
 ├── models/
-├── services/
-└── cli/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
+└── services/
 
 frontend/
 ├── app/
-└── tests/
+└── components/
+
+mcp_server/
+└── app.py
+
+tests/
+├── integration/
+└── unit/
 ```
 
-**Structure Decision**: Documentation-only change under `specs/020-minikube-bootstrap/`; no source code updates.
+**Structure Decision**: Use existing backend (`src/`) and frontend (`frontend/`) layout; no source changes required for this feature. Documentation-only artifacts live in `specs/020-minikube-bootstrap/`.
 
 ## Complexity Tracking
 
@@ -71,34 +75,4 @@ frontend/
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
-
-## Phase 0: Outline & Research
-
-**Outputs**:
-- /home/aie/all_data/piaic71-hackathon-v2/specs/020-minikube-bootstrap/research.md
-
-**Focus**:
-- Confirm Minikube + NGINX ingress addon as the bootstrap baseline.
-- Document idempotent verification commands.
-
-## Phase 1: Design & Contracts
-
-**Outputs**:
-- /home/aie/all_data/piaic71-hackathon-v2/specs/020-minikube-bootstrap/data-model.md (no data entities)
-- /home/aie/all_data/piaic71-hackathon-v2/specs/020-minikube-bootstrap/contracts/README.md (no API contracts)
-- /home/aie/all_data/piaic71-hackathon-v2/specs/020-minikube-bootstrap/quickstart.md (command checklist)
-
-**Agent Context Update**:
-- Run `/home/aie/all_data/piaic71-hackathon-v2/.specify/scripts/bash/update-agent-context.sh codex`
-
-## Constitution Check (Post-Design)
-
-- No runtime code changes; testing remains manual verification steps.
-- No ADRs required; no material architecture changes.
-
-## Completion Notes
-
-- Documentation finalized for Minikube start, ingress enablement, namespace creation, and Docker env setup.
-- Manual verification steps are listed in `specs/020-minikube-bootstrap/quickstart.md`.
+| None | N/A | N/A |
