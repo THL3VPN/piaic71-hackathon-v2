@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# [Task]: T008
+# [Task]: T008, T009
 # [From]: specs/022-k8s-config-secrets/spec.md §Requirements
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -29,6 +29,10 @@ read_env_value() {
 OPENAI_API_KEY="$(read_env_value OPENAI_API_KEY)"
 DATABASE_URL="$(read_env_value DATABASE_URL)"
 BETTER_AUTH_SECRET="$(read_env_value BETTER_AUTH_SECRET)"
+CHAT_MODEL_PROVIDER="$(read_env_value CHAT_MODEL_PROVIDER)"
+CHAT_MODEL_NAME="$(read_env_value CHAT_MODEL_NAME)"
+CHAT_HISTORY_LIMIT="$(read_env_value CHAT_HISTORY_LIMIT)"
+NEXT_PUBLIC_BACKEND_URL="$(read_env_value NEXT_PUBLIC_BACKEND_URL)"
 
 kubectl create secret generic todo-secrets \
   --from-literal=OPENAI_API_KEY="${OPENAI_API_KEY}" \
@@ -37,4 +41,12 @@ kubectl create secret generic todo-secrets \
   -n "${NAMESPACE}" \
   --dry-run=client -o yaml | kubectl apply -f -
 
-echo "Secret todo-secrets applied in namespace ${NAMESPACE}." >&2
+kubectl create configmap todo-config \
+  --from-literal=CHAT_MODEL_PROVIDER="${CHAT_MODEL_PROVIDER}" \
+  --from-literal=CHAT_MODEL_NAME="${CHAT_MODEL_NAME}" \
+  --from-literal=CHAT_HISTORY_LIMIT="${CHAT_HISTORY_LIMIT}" \
+  --from-literal=NEXT_PUBLIC_BACKEND_URL="${NEXT_PUBLIC_BACKEND_URL}" \
+  -n "${NAMESPACE}" \
+  --dry-run=client -o yaml | kubectl apply -f -
+
+echo "Secret todo-secrets and configmap todo-config applied in namespace ${NAMESPACE}." >&2

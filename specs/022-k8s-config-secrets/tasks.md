@@ -64,6 +64,7 @@
 
 - [x] T007 Update plan header date in `/home/aie/all_data/piaic71-hackathon-v2/specs/022-k8s-config-secrets/plan.md`
 - [x] T008 Add secret creation script and quickstart note in `/home/aie/all_data/piaic71-hackathon-v2/scripts/create-todo-secrets.sh` and `/home/aie/all_data/piaic71-hackathon-v2/specs/022-k8s-config-secrets/quickstart.md`
+- [x] T009 Add configmap creation to `/home/aie/all_data/piaic71-hackathon-v2/scripts/create-todo-secrets.sh` and update `/home/aie/all_data/piaic71-hackathon-v2/specs/022-k8s-config-secrets/quickstart.md`
 
 ---
 
