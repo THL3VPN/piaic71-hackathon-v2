@@ -1,0 +1,147 @@
+# Phase IV – Configure Ingress Routing (Step 8)
+
+## Purpose
+Expose the application to the local machine using **NGINX Ingress** in Minikube, routing external HTTP traffic to the correct internal services.
+
+This step enables browser access to the frontend and API access to the backend using a single local domain.
+
+---
+
+## Scope
+This spec covers:
+- Creation of a single NGINX Ingress resource
+- Host-based routing for local development
+- Path-based routing for frontend and backend services
+
+This spec does **not** cover:
+- TLS / HTTPS
+- Authentication
+- Production ingress tuning
+- Cloud load balancers
+
+---
+
+## Step 8: Create Application Ingress
+
+### Goal
+Allow external access to the application via a single host (`todo.local`) with predictable routing behavior.
+
+---
+
+## Ingress Overview
+
+### Ingress Resource
+- **Name:** `todo-ingress`
+- **Namespace:** `todo`
+- **Ingress Class:** `nginx`
+
+### Host
+- `todo.local`
+
+### Routing Rules
+- `/` → `todo-frontend` on port `3000`
+- `/api` (prefix) → `todo-backend` on port `8000`
+
+---
+
+## Preconditions
+- Minikube cluster is running.
+- NGINX ingress addon is enabled and ready.
+- Namespace `todo` exists.
+- Services `todo-frontend` and `todo-backend` exist and are healthy.
+
+---
+
+## Ingress Requirements
+- Path matching must be **prefix-based**.
+- No path rewrite is required.
+- Backend already serves routes under `/api`.
+- MCP service is **not exposed** via ingress.
+
+---
+
+## Actions
+
+1. Apply the Ingress manifest in namespace `todo`.
+
+---
+
+## Expected Outcome
+- Ingress resource is created successfully.
+- External HTTP traffic to `todo.local` is routed correctly.
+- Frontend and backend are accessible through the same domain.
+
+---
+
+## Verification
+
+1. Verify Ingress exists:
+
+       kubectl get ingress todo-ingress -n todo
+
+2. Verify ingress address is assigned:
+
+       kubectl describe ingress todo-ingress -n todo
+
+3. Confirm Minikube IP:
+
+       minikube ip
+
+4. Confirm host entry exists on local machine:
+
+       <MINIKUBE_IP>  todo.local
+
+5. Test frontend access in browser:
+
+       http://todo.local
+
+6. Test backend routing via ingress:
+
+       curl http://todo.local/api/chat
+
+(If `/api/chat` is POST-only, a non-404 response is acceptable.)
+
+---
+
+## Acceptance Criteria
+- Ingress resource exists and uses the `nginx` ingress class.
+- Requests to `/` reach the frontend service.
+- Requests to `/api/*` reach the backend service.
+- MCP service is not externally accessible.
+
+---
+
+## Failure Conditions & Troubleshooting
+
+- **Ingress has no address**
+  - Wait for ingress controller to finish provisioning.
+  - Verify ingress-nginx pods are running.
+
+- **404 from frontend**
+  - Verify frontend Service name and port.
+  - Verify path `/` routing rule.
+
+- **404 from backend**
+  - Verify backend Service name and port.
+  - Verify backend serves routes under `/api`.
+
+- **Connection refused**
+  - Verify Minikube IP matches hosts file entry.
+  - Verify ingress controller is running.
+
+---
+
+## Definition of Done
+
+All of the following are true:
+- `todo-ingress` exists in namespace `todo`.
+- Application is accessible at `http://todo.local`.
+- Frontend and backend routing behave as expected.
+- No unintended services are exposed externally.
+
+---
+
+## Notes
+- This ingress configuration is intentionally minimal for local development.
+- HTTPS and TLS termination are out of scope for Phase IV.
+- This spec assumes a trusted local environment.

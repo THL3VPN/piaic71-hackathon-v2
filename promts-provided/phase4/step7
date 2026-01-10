@@ -1,0 +1,189 @@
+# Phase IV – Deploy Application Workloads (Step 7)
+
+## Purpose
+Deploy all application workloads into Kubernetes using **Deployments and Services**, wiring together frontend, backend, and MCP server using Kubernetes-native networking and previously created configuration.
+
+This step brings the application into a runnable state inside the cluster, without external exposure (Ingress is handled in Step 8).
+
+---
+
+## Scope
+This spec covers:
+- Deployments for frontend, backend, and MCP server
+- ClusterIP Services for internal communication
+- Injection of Secrets and ConfigMaps into pods
+- Internal service-to-service networking
+
+This spec does **not** cover:
+- Ingress or external access
+- Autoscaling
+- Resource limits
+- Registry-based image pulls
+
+---
+
+## Step 7: Deploy Application Components
+
+### Goal
+Run all application components inside the `todo` namespace and ensure they can communicate internally using Kubernetes Services.
+
+---
+
+## Components Overview
+
+### Frontend
+- **Name:** `todo-frontend`
+- **Image:** `todo-frontend:dev`
+- **Port:** 3000
+- **Exposure:** ClusterIP Service (Ingress later)
+
+### Backend
+- **Name:** `todo-backend`
+- **Image:** `todo-backend:dev`
+- **Port:** 8000
+- **Exposure:** ClusterIP Service
+- **Dependencies:** MCP server
+
+### MCP Server
+- **Name:** `todo-mcp`
+- **Image:** `todo-mcp:dev`
+- **Port:** 9000
+- **Exposure:** ClusterIP Service
+- **Consumers:** Backend only
+
+---
+
+## Preconditions
+- Minikube cluster is running.
+- Namespace `todo` exists.
+- Images `todo-frontend:dev`, `todo-backend:dev`, and `todo-mcp:dev` exist in Minikube.
+- `todo-secrets` and `todo-config` exist.
+- Docker CLI is still pointing to Minikube’s Docker daemon.
+
+---
+
+## Deployment Requirements
+
+### Common (All Deployments)
+- Replica count: 1
+- Image pull policy: `IfNotPresent`
+- Restart policy: Always
+- Logs written to stdout/stderr
+
+---
+
+### MCP Server Deployment
+- Expose container port `9000`
+- Create a ClusterIP Service named `todo-mcp`
+- No Ingress
+- No public exposure
+- Health endpoint configured (readiness/liveness supported)
+
+---
+
+### Backend Deployment
+- Expose container port `8000`
+- Create a ClusterIP Service named `todo-backend`
+- Inject **Secrets**:
+  - `OPENAI_API_KEY`
+  - `DATABASE_URL`
+  - `BETTER_AUTH_SECRET`
+- Inject **ConfigMap**:
+  - `CHAT_MODEL_PROVIDER`
+  - `CHAT_MODEL_NAME`
+  - `CHAT_HISTORY_LIMIT`
+- Backend must communicate with MCP using:
+  - `http://todo-mcp:9000`
+- Health endpoint configured (readiness/liveness supported)
+
+---
+
+### Frontend Deployment
+- Expose container port `3000`
+- Create a ClusterIP Service named `todo-frontend`
+- Inject **ConfigMap**:
+  - `NEXT_PUBLIC_BACKEND_URL=/api`
+- No secrets required
+- No direct access to MCP
+
+---
+
+## Actions
+
+1. Apply MCP Deployment and Service manifests.
+2. Apply Backend Deployment and Service manifests.
+3. Apply Frontend Deployment and Service manifests.
+
+All resources must be created in namespace `todo`.
+
+---
+
+## Expected Outcome
+- All three Deployments are created.
+- All pods enter `Running` state.
+- Services resolve correctly via Kubernetes DNS.
+
+---
+
+## Verification
+
+1. Verify Deployments:
+
+       kubectl get deployments -n todo
+
+2. Verify Pods:
+
+       kubectl get pods -n todo
+
+3. Verify Services:
+
+       kubectl get services -n todo
+
+4. Verify logs (no crash loops):
+
+       kubectl logs deploy/todo-backend -n todo
+       kubectl logs deploy/todo-mcp -n todo
+       kubectl logs deploy/todo-frontend -n todo
+
+---
+
+## Acceptance Criteria
+- All Deployments show `READY 1/1`.
+- No pods are in `CrashLoopBackOff`.
+- Backend can resolve and reach `todo-mcp:9000`.
+- Frontend starts successfully with correct runtime configuration.
+
+---
+
+## Failure Conditions & Troubleshooting
+
+- **Pod fails to start**
+  - Verify image tag exists in Minikube.
+  - Verify container port matches application port.
+  - Verify required env vars are present.
+
+- **Backend cannot reach MCP**
+  - Verify MCP Service name and port.
+  - Verify both are in the same namespace.
+  - Check backend logs for connection errors.
+
+- **Frontend fails to call backend**
+  - Verify `NEXT_PUBLIC_BACKEND_URL=/api`.
+  - Verify backend Service exists.
+
+---
+
+## Definition of Done
+
+All of the following are true:
+- `todo-frontend`, `todo-backend`, and `todo-mcp` Deployments are running.
+- Corresponding ClusterIP Services exist.
+- Internal service-to-service communication is functional.
+- Application is ready for Ingress exposure.
+
+---
+
+## Notes
+- No Ingress is created in this step.
+- Any configuration changes require restarting Deployments.
+- This step assumes a local-development trust model.

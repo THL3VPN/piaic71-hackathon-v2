@@ -160,3 +160,9 @@ All of the following are true:
 - Secrets should be rotated by deleting and recreating the Secret.
 - ConfigMap changes require restarting affected pods.
 - This approach mirrors production Kubernetes practices while remaining simple for local development.
+
+curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+kubectl version --client
+kubectl version --client --output=yaml
+

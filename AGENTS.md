@@ -202,6 +202,8 @@ This ensures predictable, deterministic development.
 - Bash/CLI documentation (no runtime code changes) + Minikube, kubectl, Docker CLI (020-minikube-bootstrap)
 - Python 3.12+ (required; no new runtime code expected) + kubectl, Minikube (local cluster) (022-k8s-config-secrets)
 - Kubernetes Secret + ConfigMap (022-k8s-config-secrets)
+- Python 3.12+ (no runtime code changes expected) + kubectl, Minikube, Kubernetes manifests (023-k8s-app-deploy)
+- Kubernetes Secrets + ConfigMaps (023-k8s-app-deploy)
 
 ## Recent Changes
 - 001-interactive-todo-cli: Added Python 3.12+ (required) + UV-managed Python packages: typer (entry wrapper), questionary (interactive menus), rich (tables/messages), pytest (tests)
