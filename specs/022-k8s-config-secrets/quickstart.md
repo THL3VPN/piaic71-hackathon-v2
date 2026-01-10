@@ -16,6 +16,12 @@ kubectl create secret generic todo-secrets \
   -n todo
 ```
 
+Or use the helper script (reads values from `.env` at repo root):
+
+```bash
+./scripts/create-todo-secrets.sh
+```
+
 ## Create ConfigMap
 
 ```bash
