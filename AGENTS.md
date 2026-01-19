@@ -204,6 +204,8 @@ This ensures predictable, deterministic development.
 - Kubernetes Secret + ConfigMap (022-k8s-config-secrets)
 - Python 3.12+ (no runtime code changes expected) + kubectl, Minikube, Kubernetes manifests (023-k8s-app-deploy)
 - Kubernetes Secrets + ConfigMaps (023-k8s-app-deploy)
+- YAML manifests (Kubernetes); Python 3.12+ remains for runtime services (unchanged) + Kubernetes, ingress-nginx addon in Minikube (001-ingress-routing)
+- N/A (ingress only) (001-ingress-routing)
 
 ## Recent Changes
 - 001-interactive-todo-cli: Added Python 3.12+ (required) + UV-managed Python packages: typer (entry wrapper), questionary (interactive menus), rich (tables/messages), pytest (tests)

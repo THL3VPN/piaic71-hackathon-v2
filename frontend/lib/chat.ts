@@ -1,11 +1,15 @@
 import { fetchWithAuth } from "./auth";
 import { ChatMessage, ChatResponse } from "./types";
 
-const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
-const CHAT_URL = `${backendUrl.replace(/\/$/, "")}/api/chat`;
+const explicitBackendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+const backendBase =
+  typeof window === "undefined" && explicitBackendUrl
+    ? explicitBackendUrl.replace(/\/$/, "")
+    : "";
+const CHAT_URL = `${backendBase}/api/chat`;
 
 function buildHistoryUrl(conversationId: number, limit: number): string {
-  const base = `${backendUrl.replace(/\/$/, "")}/api/conversations/${conversationId}/messages`;
+  const base = `${backendBase}/api/conversations/${conversationId}/messages`;
   const params = new URLSearchParams();
   params.set("limit", String(limit));
   return `${base}?${params.toString()}`;

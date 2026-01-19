@@ -52,7 +52,7 @@ metadata:
     app: todo
     component: mcp
 spec:
-  type: ClusterIP
+  type: NodePort
   selector:
     app: todo
     component: mcp
@@ -60,6 +60,8 @@ spec:
     - name: http
       port: 9000
       targetPort: 9000
+      nodePort: 30090
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -141,7 +143,7 @@ metadata:
     app: todo
     component: backend
 spec:
-  type: ClusterIP
+  type: NodePort
   selector:
     app: todo
     component: backend
@@ -149,6 +151,7 @@ spec:
     - name: http
       port: 8000
       targetPort: 8000
+      nodePort: 30080
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -191,7 +194,7 @@ metadata:
     app: todo
     component: frontend
 spec:
-  type: ClusterIP
+  type: NodePort
   selector:
     app: todo
     component: frontend
@@ -199,3 +202,4 @@ spec:
     - name: http
       port: 3000
       targetPort: 3000
+      nodePort: 30030

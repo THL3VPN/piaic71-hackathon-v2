@@ -52,7 +52,7 @@ metadata:
     app: todo
     component: mcp
 spec:
-  type: ClusterIP
+  type: NodePort
   selector:
     app: todo
     component: mcp
@@ -60,3 +60,4 @@ spec:
     - name: http
       port: 9000
       targetPort: 9000
+      nodePort: 30090

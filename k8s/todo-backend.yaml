@@ -79,7 +79,7 @@ metadata:
     app: todo
     component: backend
 spec:
-  type: ClusterIP
+  type: NodePort
   selector:
     app: todo
     component: backend
@@ -87,3 +87,4 @@ spec:
     - name: http
       port: 8000
       targetPort: 8000
+      nodePort: 30080

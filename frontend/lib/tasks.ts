@@ -1,8 +1,10 @@
 import { Task } from "./types";
 import { fetchWithAuth } from "./auth";
 
-const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
-const BASE_URL = `${backendUrl.replace(/\/$/, "")}/api/tasks`;
+const explicitBackendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+const normalizedBackendUrl = explicitBackendUrl ? explicitBackendUrl.replace(/\/$/, "") : "";
+const backendBase = typeof window === "undefined" ? normalizedBackendUrl : "";
+const BASE_URL = `${backendBase}/api/tasks`;
 
 export type TaskPayload = { title: string; description?: string };
 
