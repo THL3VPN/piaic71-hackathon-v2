@@ -1,4 +1,9 @@
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
+const explicitBackendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+const backendBase =
+  typeof window === "undefined" && explicitBackendUrl
+    ? explicitBackendUrl.replace(/\/$/, "")
+    : "";
+const API_BASE = backendBase;
 
 export type AuthResponse = { token: string; token_type?: string };
 

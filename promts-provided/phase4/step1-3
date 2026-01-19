@@ -1,0 +1,131 @@
+# Phase IV – Bootstrap Local Kubernetes Environment (Steps 1–3)
+
+## Purpose
+Initialize a local Kubernetes environment using **Minikube with NGINX Ingress**, create the required namespace, and configure Docker so locally built images are available to Kubernetes without using a container registry.
+
+This spec covers the **minimum bootstrap steps** required before any application workloads are deployed.
+
+---
+
+## Step 1: Start Minikube and Enable NGINX Ingress
+
+### Goal
+Ensure a running local Kubernetes cluster with an active NGINX Ingress controller.
+
+### Preconditions
+- `minikube` is installed and available in PATH.
+- `kubectl` is installed and available in PATH.
+
+### Actions
+1. Start Minikube:
+
+       minikube start
+
+2. Enable the ingress addon:
+
+       minikube addons enable ingress
+
+### Expected Outcome
+- Minikube cluster is running.
+- NGINX ingress controller is deployed and ready.
+
+### Verification
+- Check Minikube status:
+
+       minikube status
+
+- Confirm ingress namespace exists:
+
+       kubectl get namespace ingress-nginx
+
+- Confirm ingress controller pods are running:
+
+       kubectl get pods -n ingress-nginx
+
+### Acceptance Criteria
+- At least one ingress controller pod is in `Running` state.
+- No ingress controller pods are crash-looping.
+
+---
+
+## Step 2: Create Application Namespace
+
+### Goal
+Create a dedicated Kubernetes namespace for all application resources.
+
+### Preconditions
+- Minikube cluster is running.
+- `kubectl` can communicate with the cluster.
+
+### Actions
+1. Create the namespace:
+
+       kubectl create namespace todo
+
+### Expected Outcome
+- Namespace `todo` exists and is available for resource creation.
+
+### Verification
+- Verify namespace exists:
+
+       kubectl get namespace todo
+
+### Acceptance Criteria
+- Command returns successfully.
+- Namespace appears in the cluster.
+- Re-running the command is safe (namespace may already exist).
+
+---
+
+## Step 3: Configure Docker to Use Minikube Docker Daemon
+
+### Goal
+Ensure Docker images built locally are stored inside Minikube and usable by Kubernetes pods without pushing to a registry.
+
+### Preconditions
+- Docker is installed and running (WSL environment).
+- Minikube is running.
+
+### Actions
+1. Point Docker CLI to Minikube’s Docker daemon:
+
+       eval $(minikube docker-env)
+
+### Expected Outcome
+- Docker commands now target Minikube’s container runtime.
+- Images built in this shell session are directly usable by Kubernetes.
+
+### Verification
+- Confirm Docker environment variables are set:
+
+       echo $DOCKER_HOST
+
+- Confirm Docker daemon responds:
+
+       docker info
+
+### Acceptance Criteria
+- Docker commands execute without error.
+- Images built after this step do not require a registry pull when referenced by Kubernetes.
+
+---
+
+## Definition of Done
+
+All of the following are true:
+- Minikube cluster is running.
+- NGINX ingress controller is installed and ready.
+- Namespace `todo` exists.
+- Docker CLI is configured to build images into Minikube.
+
+---
+
+## Notes
+- These steps are **idempotent** and safe to re-run.
+- This spec intentionally excludes:
+  - Image builds
+  - Secrets or ConfigMaps
+  - Application deployments
+  - Ingress rules
+
+Those concerns are handled in later Phase IV specs.

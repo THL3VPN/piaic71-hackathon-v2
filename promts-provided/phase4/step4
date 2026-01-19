@@ -1,0 +1,107 @@
+# Phase IV – Build Application Images (Step 4)
+
+## Purpose
+Build all application container images locally using **Minikube’s Docker daemon** so they are immediately usable by Kubernetes without pushing to a container registry.
+
+This step ensures that image names and tags are consistent and available for later deployment steps.
+
+---
+
+## Step 4: Build Local Docker Images
+
+### Goal
+Produce locally tagged Docker images for all application components and make them available inside the Minikube cluster.
+
+---
+
+## Images to Build
+
+The following images must be built with **local dev tags**:
+
+- `todo-frontend:dev`
+- `todo-backend:dev`
+- `todo-mcp:dev`
+
+All images must be built **after** Docker is configured to use Minikube’s Docker daemon.
+
+---
+
+## Preconditions
+- Minikube is running.
+- Docker CLI is configured to use Minikube’s Docker daemon.
+- Dockerfiles for all components exist and are valid.
+- Application source code is in a buildable state.
+
+---
+
+## Actions
+
+1. Build the frontend image:
+
+       docker build -t todo-frontend:dev <frontend-context-path>
+
+2. Build the backend image:
+
+       docker build -t todo-backend:dev <backend-context-path>
+
+3. Build the MCP server image:
+
+       docker build -t todo-mcp:dev <mcp-context-path>
+
+---
+
+## Expected Outcome
+- All three images are successfully built.
+- Images are stored inside Minikube’s container runtime.
+- No image push to an external registry is required.
+
+---
+
+## Verification
+
+1. List Docker images and confirm tags exist:
+
+       docker images | grep todo-
+
+2. Verify expected images are present:
+
+       todo-frontend:dev
+       todo-backend:dev
+       todo-mcp:dev
+
+---
+
+## Acceptance Criteria
+- All image build commands complete without error.
+- Image names and tags exactly match the expected values.
+- Images are available for use by Kubernetes Deployments with `imagePullPolicy: IfNotPresent`.
+
+---
+
+## Failure Conditions & Troubleshooting
+
+- **Image build fails**
+  - Check Dockerfile syntax.
+  - Check application build dependencies.
+  - Review Docker build output for errors.
+
+- **Image not found by Kubernetes later**
+  - Ensure `eval $(minikube docker-env)` was run in the same shell.
+  - Confirm image tag matches exactly what is referenced in Deployment manifests.
+
+---
+
+## Definition of Done
+
+All of the following are true:
+- `todo-frontend:dev` image exists.
+- `todo-backend:dev` image exists.
+- `todo-mcp:dev` image exists.
+- Images are built inside Minikube’s Docker daemon and ready for deployment.
+
+---
+
+## Notes
+- Image tags are intentionally fixed to `:dev` for local iteration.
+- Rebuilding an image with the same tag requires restarting the corresponding Kubernetes Deployment to pick up changes.
+- Registry push is intentionally out of scope for Phase IV local development.

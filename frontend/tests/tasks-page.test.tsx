@@ -22,7 +22,7 @@ describe("TasksPage", () => {
 
     render(<TasksPage />);
 
-    expect(fetch).toHaveBeenCalledWith("http://localhost:8000/api/tasks", expect.any(Object));
+    expect(fetch).toHaveBeenCalledWith("/api/tasks", expect.any(Object));
     expect(await screen.findByText("Sample task")).toBeInTheDocument();
     expect(screen.getByText("Team PIAIC-71")).toBeInTheDocument();
   });
@@ -51,7 +51,7 @@ describe("TasksPage", () => {
     fireEvent.click(screen.getByRole("button", { name: /Add task/i }));
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://localhost:8000/api/tasks",
+      "/api/tasks",
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify({ title: "New task", description: "Fresh" }),

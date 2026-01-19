@@ -32,7 +32,7 @@ describe("Tasks page with auth", () => {
 
     expect(await screen.findByText("Auth task")).toBeInTheDocument();
     const call = (fetch as vi.Mock).mock.calls[0];
-    expect(call[0]).toBe("http://localhost:8000/api/tasks");
+    expect(call[0]).toBe("/api/tasks");
     const headers = call[1]?.headers;
     const authHeader =
       headers instanceof Headers ? headers.get("Authorization") : headers?.Authorization || headers?.authorization;
